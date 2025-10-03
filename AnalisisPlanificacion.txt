@@ -1,0 +1,84 @@
+Mecanica
+*Serpiente
+	+Se representara en una matriz (Fila*Columna) con una tamaño constante
+	-la cabeza de la serpiente empezara en la coordenada (6,6) de la matriz
+	-el cuerpo empezara en la coordenada (5,6) de la matriz
+	-finalmente la cola seguira al cuerpo en la coordenada (4,6) de la matriz
+	
+	+posee 4 movimiento arriba, abajo, izquierda y derecha
+	-si la serpiente esta avanzando en una direccion no puede ir directamente
+	a la direccion contraria
+	-se agregaran colas por detras y seguiran la posicion de la primera cola
+
+*comida
+	+apareceran en la matriz en una coordenada aleatoria
+	-si hay comida en la matriz no apareceran mas comidas
+	-la comida desaparece al chocar con la cabeza de la serpiente
+	y vuelve a reaparecer en una coordenada aleatoria
+	-aumentara la longitud de la serpiente
+
+*colisiones
+	+consumeobjeto
+	+cabeza es igual a la coordenada de alguna cola y termina el programa
+	esto debido a que la cabeza no puede chocar con su cuerpo, solamente con el resto de su cola
+	+toca coordenada maxima de matriz y se teletransporta a la coordenada 
+	maxima contraria
+	
+
+Datos necesarios (ejemplo)
+
+*serpiente_X = 6, 5, 4 #vector de la serpiente en la coodenada X cabeza 1ero, cuerpo 2do y el resto 
+			la cola
+*serpiente_Y = 6, 6, 6 #vector de la serpiente en la coordenada Y
+*longtInicio = 3
+*longitudMax = 10  #cantidad fija o maxima del tamaño de la serpiente_X y serpiente_Y es decir
+			serpiente_X=cab1, cuerpo2, cola3, col4, col5, col6, col7, col8, col9, col10
+
+*direccion = 0,1,2,3 # 0=derecha, 1=arriba, 2=izquierda, 3=abajo
+
+
+Funciones de inicio o ejecucion
+
+	*dibujar_serpiente  #inicio del programa con la serpiente en el centro
+	*generar_comida 	#genera primera comida
+	
+Funciones durante ejecucion (estan funcionando constantemente en un bucle hasta perder)
+
+	*leer_teclado			#devuelve un resultado "0,1,2,3" dependiendo de que tecla se presiona
+	*mover_serpiente	#actualiza posicion de serpiente en base al resultado leer_teclado
+	*verificar_colision		#verifica en cada movimiento de la serpiente si la posicion 
+					de la cabeza = una de las colas
+	*limpia_pantalla		#borra la coordenada anterior de la serpiente y la comida
+					#segun verificar_colision en el bitmap
+	*dibujar_serpiente		#dibuja la coordenada actual de la serpiente
+	*dibujar_comida			#si no hay comida segun verificar_colision, entonces genera
+	*delay(100ms 0 200ms) 		#velocidad en la que el sistema ejecutara cada instruccion para no 
+					saturarse
+
+
+
+
+explicacion de mover_serpiente
+1er metodo
+cada segmento de la serpiente tiene su coordenada X e Y, entonces primero determinamos la ubicacion
+actual de la cabeza luego lo movemos y restamos la coordenadas guardadas de la cabeza con el 2do
+segmento y asi descubrimos si hacia donde avanza, si X = +1 se le suma su coordenada 1 lo mismo con
+la coordenada
+
+2do metodo
+directamente asignar el valor de coordenada al segmento anterior y el valor del segmento
+anterior al anterior y asi sucesivamente, siempre guardando la coordenada correspondiente en la memoria
+
+
+arriba
+serpiente_X(32,31,30,29,28,27,26,25,24,23)
+serpiente_Y(32,32,32,32,32,32,32,32,32,32)
+valorX_0=32	valorX_1=32	valorX_2=31
+valorY_0=31	valorY_1=32	valorY_2=32
+
+aux_1=32	aux_1=31	aux_1=30	
+aux_2=32	aux_2=32	aux_2=32
+aux_3=0		aux_3=32	aux_3=31
+aux_4=0		aux_4=32	aux_4=32
+
+valor_X=	valor_X=	valor_X=

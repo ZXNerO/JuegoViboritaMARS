@@ -1,0 +1,75 @@
+*Esto se utiliza en librerias de graficos
+La estructura general para convertir coordenadas 2D a direcciones de memoria en 
+un arreglo lineal es: dirección_memoria = (Y * ancho_en_celdas + X) * tamaño_celda + dirección_base
+
+ancho en celdas = si tenemos 512*512(tamaño fisico o resolucion) y lo dividimos en bloques 8 bytes (tenemos 64 bloques de ancho)
+tamaño de celda = es decir que almacena un ARGB(alpha, red, green, blue) osea el tamaño es (4)Bytes
+Y = coordenada osea del 0 al 63 en total 64 bloques
+X = coordenada osea del 0 al 63 en total 64 bloques
+
+Esta fórmula es universal en sistemas que almacenan matrices/grillas en memoria en orden de filas 
+mayoritarias (row-major order), común en:
+
+Lenguajes como C (arreglos multidimensionales).
+
+APIs gráficas (OpenGL, DirectX).
+
+Procesamiento de imágenes (píxeles en un bitmap).
+
+
+*En MIPS cuando llamamos a una funcion con jal le indicamos a $ra la direccion de la funcion en la
+que nosotros nos encontrabamos
+
+es decir si tenemos 
+
+funcion_principal:
+	add $s0, $t1, $t2
+	jal multiplicar	en el registro $ra se guardara la direccion de esta instruccion
+	subi $s0, $s0, 4
+
+
+multiplicar: 
+	li t0, 4
+	mul $s0, $s0, $t0
+	jr $ra		#le indicamos que salga de esta funcion es decir que vuelva a la instruccion
+			#jal multiplicar y siga con la instruccion subi $s0, $s0, 4
+
+
+pero que pasa si queremos llamamos a jal, pero de inmediato usamos otro jal, pues basicamente
+el valor de $ra se sobreescribira y luego retornaremos de manera erronea, para evitar eso generalmente se
+utiliza el memory stack ahi reservamos un espacio y guardamos el $ra antes de sobreescribirlo de 
+manera ordenada, con esto se soluciona el inconveniente
+
+
+*la instruccion "li" solamente permite almacenar un valor constante de 16 o 32bits es decir un numero
+en un registro, pero no permite almacenar un registro en otro registro
+
+para almacenar un registro a otro registro usamos la pseudoinstruccion "move" que basicamente lo que 
+hace es 2 operaciones le multiplica 0 al registro destino y luego suma el valor del registro al 
+registro destino
+
+resumen:
+no se puede hacer "li $t0, $t1", para eso se hace esto "move $t0, $t1"
+li solo permite asignar un valor numerico a un registro y nada mas "li $t0, 0"
+
+*para recorrer la memoria en vez de utilizar la multiplicacion utilice esto
+
+Operaciones de Desplazamiento Logico en este caso use el desplazamiento a la izquierda
+
+la instruccion SLL(Shift Logical Left) lo que hace es lo siguiente
+
+tenemos esta instruccion:
+
+sll $t0, $t1, 2		el registro destino $t0, guarda el resultado y $t1 sera un contador
+
+actualmente $t1=0
+
+para que quede claro esto, lo que hace es lo siguiente
+
+$t1=0 = 00000000 desplazamiento_izquierda = 2 -> 00000000 = 0	$t0 = 0
+$t1=1 = 00000001 desplazamiento_izquierda = 2 -> 00000100 = 4	$t0 = 4
+$t1=2 = 00000010 desplazamiento_izquierda = 2 -: 00001000 = 8 	$t0 = 8
+$t1=3 = 00000011 desplazamiento_izquierda = 2 -> 00001100 = 12 	$t0 = 12
+
+y asi sucesivamente, esto se utiliza muchisimo para recorrer la direccion de memoria porque es mas 
+eficiente

@@ -1,0 +1,53 @@
+es muy simple
+
+supongamos que queremos utilizar un tamaño de 512*512 pixeles
+
+debemos considerar lo siguiente
+
+que tamaño tendra cada celda a ser representado, es decir
+
+si queremos representar cada celda o pixel en un tamaño de ya sea 
+1*1, 2*2, 4*4, 8*8, 16*16 hasta 32*32
+
+entonces debemos dividir el ancho de celda con el tamaño total real es decir
+si tenemos 512*512 y cada celda tiene 8*8, entonces tendremos una total real de
+64*64 pixeles o celdas, si por ejemplo fuera 512*512 y 8*4 en cada celda entonces tendriamos
+64*128 y asi, si tenemos 64 pixeles de ancho entonces en la memoria se recorre cada celda a partir 
+del 0 al 63
+
+otra cosa importante, para que esto funcione bien primero debemos reservar inicialmente un espacio
+en la memoria para el bitmap asi
+
+bitmap: .space 16384 #esto significa 64pixel*64*4bytes este ultimo seria el valor almacenado para el color
+
+entonces utilizamos la siguiente formula para acceder a cada pixel del bitmap mediante las
+coordenas es decir, posicion 0 al 63 tenemos la siguiente formula
+
+pixel = direccion_inicial + ((coordenada_Y*4)*tamaño del bitmap es decir 64)+(coordenada_X*4)) 
+de manera simplificada seria: direccion_inicial + ((coordenada_Y*64+coordenada_X)*4
+explicacion de la formula:
+multiplicamos la coordenada por 4 porque cuando estamos en una direccion de la memoria los siguientes
+4bytes se reservan para el color del pixel y el 5byte de nuevo es otra direccion y asi constantemente
+esto lo multiplicamos por el tamaño del bitmap porque el recorrido de la memoria se comporta asi en
+el  bitmap es decir cuando vamos recorriendo la memoria, lo que estamos haciendo en el bitmap es
+recorrer en columnas es decir el pixel numero 63 estaria en la coordenada (0,63) y el pixel 64 estaria
+en la coordenada (1,0) y asi sucesivamente por eso multiplicamos la coordenada_Y por 64 para recorrer
+directamente toda la fila y luego simplemente le sumamos las columnas es decir la coordenada_X y 
+nada mas
+
+entonces para comprender mejor, cuando queremos recorrer el bitmap, debemos recorrer la memoria desde
+donde se encuentra reservada, es decir por defecto en 0x10010000 en hexadecimal
+
+
+
+de esta manera el primer pixel estaria en la direccion 0x10010000 y el ultimo estaria
+en la direccion ((63*4)*64)+(63*4) = 16380 = 0x00003FFC entonces 0x10010000+0x00003FFC = 0x10013FFC 
+esto es obtenido usando la formula anterior ((coordenada_Y*4)*64)+(coordenada_X*4)
+
+
+de esta manera nos quedara claro que en la memoria
+
+la direccion del primer bit en el bitmap se encontrara en el 0x10010000
+y la direccion del ultimo bit en el bitmap se encontrar en el 0x10013FFC
+
+y asi es como se utiliza el bitmap 
